@@ -54,24 +54,36 @@ while run:
             run = False
     
     keys = py.key.get_pressed()
+    dx = math.cos(p_angle) * 3
+    dy = math.sin(p_angle) * 3
     if keys[py.K_LEFT]:
-        p_angle -= 0.04
-    if keys[py.K_RIGHT]:
-        p_angle += 0.04
-    if keys[py.K_UP]:
-        p_x += math.cos(p_angle) * 3
-        p_y += math.sin(p_angle) * 3
-    if keys[py.K_DOWN]:
-        p_x -= math.cos(p_angle) * 3
-        p_y -= math.sin(p_angle) * 3
+        if map[int(p_y//tile)][int(p_x//tile)] != 1:
+            p_angle -= 0.04
+    elif keys[py.K_RIGHT]:
+        if map[int(p_y//tile)][int(p_x//tile)] != 1:
+            p_angle += 0.04
+    elif keys[py.K_UP]:
+        if map[int(p_y//tile)][int((p_x+dx)//tile)] != 1:
+            p_x += dx
+        if map[int((p_y+dy)//tile)][int(p_x//tile)] != 1:
+            p_y += dy
+    elif keys[py.K_DOWN]:
+        if map[int(p_y//tile)][int((p_x-dx)//tile)] != 1:
+            p_x -= dx
+        if map[int((p_y-dy)//tile)][int(p_x//tile)] != 1:
+            p_y -= dy
     if keys[py.K_w]:
-        p_x += 3
-    if keys[py.K_s]:
-        p_x -= 3
-    if keys[py.K_a]:
-        p_y -= 3
-    if keys[py.K_d]:
-        p_y += 3
+        if map[int(p_y//tile)][int(p_x//tile)] != 1:
+            p_x += 3
+    elif keys[py.K_s]:
+        if map[int(p_y//tile)][int(p_x//tile)] != 1:
+            p_x -= 3
+    elif keys[py.K_a]:
+        if map[int(p_y//tile)][int(p_x//tile)] != 1:
+            p_y -= 3
+    elif keys[py.K_d]:
+        if map[int(p_y//tile)][int(p_x//tile)] != 1:
+            p_y += 3
 
     screen.fill(black)
     py.draw.rect(screen, white, (0, height // 2, width, height // 2))
