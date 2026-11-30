@@ -6,7 +6,7 @@ py.init()
 width = 1000
 height = 1000
 fov = math.pi / 3
-num_rays = 500
+num_rays = 100
 delta_angle = fov/num_rays
 scale = width // num_rays
 tile = 64
@@ -55,12 +55,23 @@ while run:
     
     keys = py.key.get_pressed()
     if keys[py.K_LEFT]:
-        p_angle -= 0.01
+        p_angle -= 0.04
     if keys[py.K_RIGHT]:
-        p_angle += 0.01
+        p_angle += 0.04
     if keys[py.K_UP]:
-        p_x += 1
-    
+        p_x += math.cos(p_angle) * 3
+        p_y += math.sin(p_angle) * 3
+    if keys[py.K_DOWN]:
+        p_x -= math.cos(p_angle) * 3
+        p_y -= math.sin(p_angle) * 3
+    if keys[py.K_w]:
+        p_x += 3
+    if keys[py.K_s]:
+        p_x -= 3
+    if keys[py.K_a]:
+        p_y -= 3
+    if keys[py.K_d]:
+        p_y += 3
 
     screen.fill(black)
     py.draw.rect(screen, white, (0, height // 2, width, height // 2))
