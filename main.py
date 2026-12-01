@@ -30,6 +30,7 @@ map = [
 sky = [136, 205, 250]
 wall = [205, 133, 63]
 hay = [255, 255, 0]
+gold = [212, 175, 55]
 ground = [124, 250, 0]
 black = [0, 0, 0]
 
@@ -37,6 +38,10 @@ p1_x, p1_y = 1.5 * tile, 1.5 * tile
 p1_angle = 0.0
 p2_x, p2_y = 6.5 * tile, 6.5 * tile
 p2_angle = 180.0
+
+coins = [
+    {'x': 3.5 * tile, 'y': 1.5 * tile, 'color': gold}
+]
 
 def raycast(screen, p_angle, p_x, p_y):
     start_angle = p_angle - fov / 2
@@ -61,6 +66,26 @@ def raycast(screen, p_angle, p_x, p_y):
                 color_adjust = 3
                 py.draw.rect(screen, (int(max(hay[0] - (depth/color_adjust), 0)), int(max(hay[1] - (depth/color_adjust), 0)), int(max(hay[2] - (depth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
+
+def render_coins(screen, p_x, p_y, p_angle):
+    for c in coins:
+        dx = c['x'] - p_x
+        dy = c['y'] - p_y
+        dist = math.hypot(dx, dy)
+        angle = math.atan2(dy, dx)
+        angle = (angle - p_angle + math.pi) % (2 * math.pi) - math.pi
+        
+        dist = dist * math.cos(angle)
+        sprite_size = min(height, (tile * height / 2) / (dist + 0.0001))
+        screen_x = (0.5 + angle / fov) * width
+        screen_y = height // 2 + sprite_size * 0.3
+        start_ray = int((screen_x - sprite_size / 2) // scale)
+        end_ray = int((screen_x + sprite_size / 2) // scale)
+        for ray in range(max(0, start_ray), min(num_rays, end_ray + 1)):
+            norm_x = ((ray * scale) - screen_x) / (sprite_size / 2 + 0.0001)
+            if abs(norm_x) <= 1.0:
+                slice_h = sprite_size * math.sqrt(1 - norm_x ** 2)
+                py.draw.rect(screen, gold, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
 
 run = True
 while run:
@@ -112,6 +137,8 @@ while run:
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
     raycast(p1_screen, p1_angle, p1_x, p1_y)
     raycast(p2_screen, p2_angle, p2_x, p2_y)
+    render_collectibles(p1_screen, p1_x, p1_y, p1_angle)
+    render_collectibles(p1_screen, p1_x, p1_y, p1_angle)
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
