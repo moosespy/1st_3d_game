@@ -23,9 +23,9 @@ map = [
     [1, 1, 1, 1, 1, 1, 1, 1]
 ]
 
-black = [0, 0, 0]
-gray = [128, 128, 128]
-white = [255, 255, 255]
+sky = [136, 205, 250]
+wall = [205, 133, 63]
+ground = [124, 250, 0]
 
 p_x, p_y = 1.5 * tile, 1.5 * tile
 p_angle = 0.0
@@ -44,7 +44,7 @@ def raycast():
             if map[row][col] == 1:
                 depth *= math.cos(p_angle - angle)
                 proj_height = min(height, (tile * height) / (depth + 0.0001))
-                py.draw.rect(screen, gray, (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
+                py.draw.rect(screen, (int(max(wall[0] - depth, 0)), int(max(wall[1] - depth, 0)), int(max(wall[2] - depth, 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
 
 run = True
@@ -62,7 +62,7 @@ while run:
     elif keys[py.K_RIGHT]:
         if map[int(p_y//tile)][int(p_x//tile)] != 1:
             p_angle += 0.04
-    elif keys[py.K_UP]:
+    if keys[py.K_UP]:
         if map[int(p_y//tile)][int((p_x+dx)//tile)] != 1:
             p_x += dx
         if map[int((p_y+dy)//tile)][int(p_x//tile)] != 1:
@@ -72,21 +72,9 @@ while run:
             p_x -= dx
         if map[int((p_y-dy)//tile)][int(p_x//tile)] != 1:
             p_y -= dy
-    if keys[py.K_w]:
-        if map[int(p_y//tile)][int(p_x//tile)] != 1:
-            p_x += 3
-    elif keys[py.K_s]:
-        if map[int(p_y//tile)][int(p_x//tile)] != 1:
-            p_x -= 3
-    elif keys[py.K_a]:
-        if map[int(p_y//tile)][int(p_x//tile)] != 1:
-            p_y -= 3
-    elif keys[py.K_d]:
-        if map[int(p_y//tile)][int(p_x//tile)] != 1:
-            p_y += 3
 
-    screen.fill(black)
-    py.draw.rect(screen, white, (0, height // 2, width, height // 2))
+    screen.fill(sky)
+    py.draw.rect(screen, ground, (0, height // 2, width, height // 2))
     raycast()
     dt = min(clock.tick(45) / 1000, 0.05)
     py.display.update()
