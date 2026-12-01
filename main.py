@@ -6,7 +6,7 @@ py.init()
 width = 1000
 height = 1000
 fov = math.pi / 3
-num_rays = 100
+num_rays = 250 #if lagginess, reduce this first
 delta_angle = fov/num_rays
 scale = width // num_rays
 tile = 64
@@ -36,7 +36,7 @@ def raycast():
         angle = start_angle + ray * delta_angle
         sin_a = math.sin(angle)
         cos_a = math.cos(angle)
-        for depth in range(1, 800, 4):
+        for depth in range(1, round(width/2), 1):
             target_x = p_x + depth * cos_a
             target_y = p_y + depth * sin_a
             col = int(target_x // tile)
@@ -44,7 +44,8 @@ def raycast():
             if map[row][col] == 1:
                 depth *= math.cos(p_angle - angle)
                 proj_height = min(height, (tile * height) / (depth + 0.0001))
-                py.draw.rect(screen, (int(max(wall[0] - depth, 0)), int(max(wall[1] - depth, 0)), int(max(wall[2] - depth, 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
+                color_adjust = 3
+                py.draw.rect(screen, (int(max(wall[0] - (depth/color_adjust), 0)), int(max(wall[1] - (depth/color_adjust), 0)), int(max(wall[2] - (depth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
 
 run = True
