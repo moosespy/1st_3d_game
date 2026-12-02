@@ -33,11 +33,13 @@ hay = [255, 255, 0]
 gold = [212, 175, 55]
 ground = [124, 250, 0]
 black = [0, 0, 0]
+p1_color = [0, 255, 0]
+p2_color = [0, 0, 255]
 
 p1_x, p1_y = 1.5 * tile, 1.5 * tile
-p1_angle = 0.0
-p2_x, p2_y = 6.5 * tile, 6.5 * tile
-p2_angle = math.pi
+p1_angle = 0.0 * math.pi/180
+p2_x, p2_y = 1.5 * tile, 6.5 * tile
+p2_angle = 90.0 * math.pi/180
 
 coins = [
     {'x': 3.5 * tile, 'y': 1.5 * tile, 'color': gold}
@@ -79,12 +81,11 @@ def render_coins(screen, p_x, p_y, p_angle, wall_distances):
         dy = c['y'] - p_y
         dist = math.hypot(dx, dy)
         angle = math.atan2(dy, dx)
-        angle = (angle - p_angle + math.pi) % (2 * math.pi) - math.pi
-        
+        angle = (angle - p_angle + math.pi) % (2 * math.pi) - math.pi    
         dist = dist * math.cos(angle)
-        sprite_size = min(height, (tile * height / 2) / (dist + 0.0001))
+        sprite_size = min(height, (tile * height / 10) / (dist + 0.0001))
         screen_x = (0.5 + angle / fov) * width
-        screen_y = height // 2 + sprite_size * 0.3
+        screen_y = height // 2 + sprite_size * 5
         start_ray = int((screen_x - sprite_size / 2) // scale)
         end_ray = int((screen_x + sprite_size / 2) // scale)
         for ray in range(max(0, start_ray), min(num_rays, end_ray + 1)):
@@ -92,7 +93,25 @@ def render_coins(screen, p_x, p_y, p_angle, wall_distances):
                 norm_x = ((ray * scale) - screen_x) / (sprite_size / 2 + 0.0001)
                 if abs(norm_x) <= 1.0:
                     slice_h = sprite_size * math.sqrt(1 - norm_x ** 2)
-                    py.draw.rect(screen, gold, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
+                    py.draw.rect(screen, c['color'], (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
+def render_player(screen, px, p_y, p_angle, px2, py2, color, wall_distances):
+    dx = px2 - px
+    dy = py2 - p_y
+    dist = math.hypot(dx, dy)
+    angle = math.atan2(dy, dx)
+    angle = (angle - p_angle + math.pi) % (2 * math.pi) - math.pi
+    dist = dist * math.cos(angle)
+    player_size = min(height, (tile * height / 2) / (dist + 0.0001))
+    screen_x = (0.5 + angle / fov) * width
+    screen_y = height // 2 + player_size * 0.5
+    start_ray = int((screen_x - player_size / 2) // scale)
+    end_ray = int((screen_x + player_size / 2) // scale)
+    for ray in range(max(0, start_ray), min(num_rays, end_ray + 1)):
+        if dist < wall_distances[ray]:
+            norm_x = ((ray * scale) - screen_x) / (player_size / 2 + 0.0001)
+            if abs(norm_x) <= 1.0:
+                slice_h = player_size * math.sqrt(1 - norm_x ** 2)
+                py.draw.rect(screen, color, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
 
 run = True
 while run:
@@ -146,6 +165,8 @@ while run:
     wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
     render_coins(p1_screen, p1_x, p1_y, p1_angle, wall_distances_1)
     render_coins(p2_screen, p2_x, p2_y, p2_angle, wall_distances_2)
+    render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
+    render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
