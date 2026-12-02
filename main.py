@@ -37,37 +37,43 @@ black = [0, 0, 0]
 p1_x, p1_y = 1.5 * tile, 1.5 * tile
 p1_angle = 0.0
 p2_x, p2_y = 6.5 * tile, 6.5 * tile
-p2_angle = 180.0
+p2_angle = math.pi
 
 coins = [
     {'x': 3.5 * tile, 'y': 1.5 * tile, 'color': gold}
 ]
 
 def raycast(screen, p_angle, p_x, p_y):
+    wall_distances = []
     start_angle = p_angle - fov / 2
     for ray in range(num_rays):
         angle = start_angle + ray * delta_angle
         sin_a = math.sin(angle)
         cos_a = math.cos(angle)
+        wall_distance = float('inf')
         for depth in range(1, round(width), 1):
             target_x = p_x + depth * cos_a
             target_y = p_y + depth * sin_a
             col = int(target_x // tile)
             row = int(target_y // tile)
             if map[row][col] == 1:
+                wall_distance = depth * math.cos(p_angle - angle)
                 depth *= math.cos(p_angle - angle)
                 proj_height = min(height, (tile * height) / (depth + 0.0001))
                 color_adjust = 3
                 py.draw.rect(screen, (int(max(wall[0] - (depth/color_adjust), 0)), int(max(wall[1] - (depth/color_adjust), 0)), int(max(wall[2] - (depth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
             elif map[row][col] == 2:
+                wall_distance = depth * math.cos(p_angle - angle)
                 depth *= math.cos(p_angle - angle)
                 proj_height = min(height, (tile * height) / (depth + 0.0001))
                 color_adjust = 3
                 py.draw.rect(screen, (int(max(hay[0] - (depth/color_adjust), 0)), int(max(hay[1] - (depth/color_adjust), 0)), int(max(hay[2] - (depth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
+        wall_distances.append(wall_distance)
+    return wall_distances
 
-def render_coins(screen, p_x, p_y, p_angle):
+def render_coins(screen, p_x, p_y, p_angle, wall_distances):
     for c in coins:
         dx = c['x'] - p_x
         dy = c['y'] - p_y
@@ -82,10 +88,11 @@ def render_coins(screen, p_x, p_y, p_angle):
         start_ray = int((screen_x - sprite_size / 2) // scale)
         end_ray = int((screen_x + sprite_size / 2) // scale)
         for ray in range(max(0, start_ray), min(num_rays, end_ray + 1)):
-            norm_x = ((ray * scale) - screen_x) / (sprite_size / 2 + 0.0001)
-            if abs(norm_x) <= 1.0:
-                slice_h = sprite_size * math.sqrt(1 - norm_x ** 2)
-                py.draw.rect(screen, gold, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
+            if dist < wall_distances[ray]:
+                norm_x = ((ray * scale) - screen_x) / (sprite_size / 2 + 0.0001)
+                if abs(norm_x) <= 1.0:
+                    slice_h = sprite_size * math.sqrt(1 - norm_x ** 2)
+                    py.draw.rect(screen, gold, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
 
 run = True
 while run:
@@ -135,12 +142,15 @@ while run:
     p2_screen.fill(sky)
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
-    raycast(p1_screen, p1_angle, p1_x, p1_y)
-    raycast(p2_screen, p2_angle, p2_x, p2_y)
-    render_collectibles(p1_screen, p1_x, p1_y, p1_angle)
-    render_collectibles(p1_screen, p1_x, p1_y, p1_angle)
+    wall_distances_1 = raycast(p1_screen, p1_angle, p1_x, p1_y)
+    wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
+    render_coins(p1_screen, p1_x, p1_y, p1_angle, wall_distances_1)
+    render_coins(p2_screen, p2_x, p2_y, p2_angle, wall_distances_2)
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
     dt = min(clock.tick(45) / 1000, 0.05)
     py.display.update()
+
+py.quit()
+sys.exit()
