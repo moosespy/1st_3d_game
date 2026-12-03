@@ -1,19 +1,25 @@
 import pygame as py
 import sys
 import math
+import random
 py.init()
 
 width = 1000
 height = 500
+screen = py.display.set_mode((width, height))
+
 fov = math.pi / 3
 num_rays = 250 #if lagginess, reduce this first
 delta_angle = fov/num_rays
 scale = width // num_rays
 tile = 64
-screen = py.display.set_mode((width, height))
 p1_screen = py.Surface((width/2, height))
 p2_screen = py.Surface((width/2, height))
+
 clock = py.time.Clock()
+font = py.font.SysFont(None, 35)
+p1_score = 0
+p2_score = 0
 
 map = [
     [1, 1, 1, 1, 1, 1, 1, 1],
@@ -41,9 +47,9 @@ p1_angle = 0.0 * math.pi/180
 p2_x, p2_y = 1.5 * tile, 6.5 * tile
 p2_angle = 90.0 * math.pi/180
 
-coins = [
-    {'x': 3.5 * tile, 'y': 1.5 * tile, 'color': gold}
-]
+coins = []
+for i in range(100):
+    coins.append({'x': random.randint(0, len(map[0]) * tile - 1), 'y': random.randint(0, len(map) * tile - 1), 'color': gold})
 
 def raycast(screen, p_angle, p_x, p_y):
     wall_distances = []
@@ -75,11 +81,22 @@ def raycast(screen, p_angle, p_x, p_y):
         wall_distances.append(wall_distance)
     return wall_distances
 
-def render_coins(screen, p_x, p_y, p_angle, wall_distances):
+def render_coins(screen, p_x, p_y, p_angle, wall_distances, score):
     for c in coins:
         dx = c['x'] - p_x
         dy = c['y'] - p_y
         dist = math.hypot(dx, dy)
+        if dist < 0.4 * tile:
+            c['x'] = random.randint(0, len(map[0]) * tile - 1)
+            c['y'] = random.randint(0, len(map) * tile - 1)
+            while 1:
+                if map[int(c['y'] // tile)][int(c['x'] // tile)] != 0:
+                    c['x'] = random.randint(0, len(map[0]) * tile - 1)
+                    c['y'] = random.randint(0, len(map) * tile - 1)
+                else:
+                    break
+            score += 1
+            continue
         angle = math.atan2(dy, dx)
         angle = (angle - p_angle + math.pi) % (2 * math.pi) - math.pi    
         dist = dist * math.cos(angle)
@@ -94,6 +111,7 @@ def render_coins(screen, p_x, p_y, p_angle, wall_distances):
                 if abs(norm_x) <= 1.0:
                     slice_h = sprite_size * math.sqrt(1 - norm_x ** 2)
                     py.draw.rect(screen, c['color'], (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
+    return score
 def render_player(screen, px, p_y, p_angle, px2, py2, color, wall_distances):
     dx = px2 - px
     dy = py2 - p_y
@@ -123,38 +141,38 @@ while run:
     dx = math.cos(p1_angle) * 3
     dy = math.sin(p1_angle) * 3
     if keys[py.K_LEFT]:
-        if map[int(p1_y//tile)][int(p1_x//tile)] != 1:
+        if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
             p1_angle -= 0.04
     elif keys[py.K_RIGHT]:
-        if map[int(p1_y//tile)][int(p1_x//tile)] != 1:
+        if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
             p1_angle += 0.04
     if keys[py.K_UP]:
-        if map[int(p1_y//tile)][int((p1_x+dx)//tile)] != 1:
+        if map[int(p1_y//tile)][int((p1_x+dx)//tile)] == 0:
             p1_x += dx
-        if map[int((p1_y+dy)//tile)][int(p1_x//tile)] != 1:
+        if map[int((p1_y+dy)//tile)][int(p1_x//tile)] == 0:
             p1_y += dy
     elif keys[py.K_DOWN]:
-        if map[int(p1_y//tile)][int((p1_x-dx)//tile)] != 1:
+        if map[int(p1_y//tile)][int((p1_x-dx)//tile)] == 0:
             p1_x -= dx
-        if map[int((p1_y-dy)//tile)][int(p1_x//tile)] != 1:
+        if map[int((p1_y-dy)//tile)][int(p1_x//tile)] == 0:
             p1_y -= dy
     dx = math.cos(p2_angle) * 3
     dy = math.sin(p2_angle) * 3
     if keys[py.K_a]:
-        if map[int(p2_y//tile)][int(p2_x//tile)] != 1:
+        if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
             p2_angle -= 0.04
     elif keys[py.K_d]:
-        if map[int(p2_y//tile)][int(p2_x//tile)] != 1:
+        if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
             p2_angle += 0.04
     if keys[py.K_w]:
-        if map[int(p2_y//tile)][int((p2_x+dx)//tile)] != 1:
+        if map[int(p2_y//tile)][int((p2_x+dx)//tile)] == 0:
             p2_x += dx
-        if map[int((p2_y+dy)//tile)][int(p2_x//tile)] != 1:
+        if map[int((p2_y+dy)//tile)][int(p2_x//tile)] == 0:
             p2_y += dy
     elif keys[py.K_s]:
-        if map[int(p2_y//tile)][int((p2_x-dx)//tile)] != 1:
+        if map[int(p2_y//tile)][int((p2_x-dx)//tile)] == 0:
             p2_x -= dx
-        if map[int((p2_y-dy)//tile)][int(p2_x//tile)] != 1:
+        if map[int((p2_y-dy)//tile)][int(p2_x//tile)] == 0:
             p2_y -= dy
 
     p1_screen.fill(sky)
@@ -163,13 +181,17 @@ while run:
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
     wall_distances_1 = raycast(p1_screen, p1_angle, p1_x, p1_y)
     wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
-    render_coins(p1_screen, p1_x, p1_y, p1_angle, wall_distances_1)
-    render_coins(p2_screen, p2_x, p2_y, p2_angle, wall_distances_2)
+    p1_score = render_coins(p1_screen, p1_x, p1_y, p1_angle, wall_distances_1, p1_score)
+    p2_score = render_coins(p2_screen, p2_x, p2_y, p2_angle, wall_distances_2, p2_score)
     render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
     render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
+    score1_text = font.render(f"Player 1 Score: {p1_score}", True, black)
+    score2_text = font.render(f"Player 2 Score: {p2_score}", True, black)
+    screen.blit(score1_text, (10, 10))
+    screen.blit(score2_text, (width//2 + 13, 10))
     dt = min(clock.tick(45) / 1000, 0.05)
     py.display.update()
 
