@@ -17,11 +17,13 @@ p1_screen = py.Surface((width/2, height))
 p2_screen = py.Surface((width/2, height))
 
 clock = py.time.Clock()
+small_font = py.font.SysFont(None, 24)
 font = py.font.SysFont(None, 35)
 big_font = py.font.SysFont(None, 60)
 p1_score = 0
 p2_score = 0
-gamestate = 'menu'
+gamestate_1 = 'menu'
+gamestate_2 = 'menu'
 
 map = [
     [1, 1, 1, 1, 1, 1, 1, 1],
@@ -46,8 +48,10 @@ p2_color = [0, 0, 255]
 
 p1_x, p1_y = 1.5 * tile, 1.5 * tile
 p1_angle = 0.0 * math.pi/180
+p1_speed = 1
 p2_x, p2_y = 1.5 * tile, 6.5 * tile
 p2_angle = 90.0 * math.pi/180
+p2_speed = 1
 
 coins = []
 for i in range(100):
@@ -139,15 +143,16 @@ while run:
         if e.type == py.QUIT:
             run = False
     keys = py.key.get_pressed()
-    if gamestate == 'menu':
+    if gamestate_1 == 'menu':
         start_text = big_font.render("Press 't' to start.", True, black)
         stextrect = start_text.get_rect(center=(width//2, 30))
         if keys[py.K_t]:
-            gamestate = 'playing'
+            gamestate_1 = 'playing'
+            gamestate_2 = 'playing'
 
-    if gamestate == 'playing':
-        dx = math.cos(p1_angle) * 3
-        dy = math.sin(p1_angle) * 3
+    if gamestate_1 == 'playing':
+        dx = math.cos(p1_angle) * 3 * p1_speed
+        dy = math.sin(p1_angle) * 3 * p1_speed
         if keys[py.K_LEFT]:
             if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
                 p1_angle -= 0.04
@@ -164,8 +169,11 @@ while run:
                 p1_x -= dx
             if map[int((p1_y-dy)//tile)][int(p1_x//tile)] == 0:
                 p1_y -= dy
-        dx = math.cos(p2_angle) * 3
-        dy = math.sin(p2_angle) * 3
+        if keys[py.K_p]:
+            gamestate_1 = 'shop'
+    if gamestate_2 == 'playing':
+        dx = math.cos(p2_angle) * 3 * p2_speed
+        dy = math.sin(p2_angle) * 3 * p2_speed
         if keys[py.K_a]:
             if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
                 p2_angle -= 0.04
@@ -183,6 +191,16 @@ while run:
             if map[int((p2_y-dy)//tile)][int(p2_x//tile)] == 0:
                 p2_y -= dy
 
+    if gamestate_1 == 'shop':
+        shop_text = small_font.render("Spend 25 coins to move faster! Press '8' to purchase.", True, black)
+        shop_rect_1 = shop_text.get_rect(center = (width // 4, 100))
+        if keys[py.K_8]:
+            p1_score -= 25
+            p1_speed += 2
+            gamestate_1 = 'playing'
+        if keys[py.K_o]:
+            gamestate_1 = 'playing'
+
     p1_screen.fill(sky)
     p2_screen.fill(sky)
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
@@ -198,11 +216,15 @@ while run:
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
     score1_text = font.render(f"Player 1 Score: {p1_score}", True, black)
     score2_text = font.render(f"Player 2 Score: {p2_score}", True, black)
-    if gamestate == 'playing':
+    if gamestate_1 == 'playing':
         screen.blit(score1_text, (10, 10))
-        screen.blit(score2_text, (width//2 + 13, 10))
-    elif gamestate == 'menu':
+    elif gamestate_1 == 'menu':
         screen.blit(start_text, (stextrect))
+    elif gamestate_1 == 'shop':
+        screen.blit(shop_text, (shop_rect_1))
+    if gamestate_2 == 'playing':
+        screen.blit(score2_text, (width//2 + 13, 10))
+
     dt = min(clock.tick(45) / 1000, 0.05)
     py.display.update()
 
