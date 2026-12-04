@@ -18,8 +18,10 @@ p2_screen = py.Surface((width/2, height))
 
 clock = py.time.Clock()
 font = py.font.SysFont(None, 35)
+big_font = py.font.SysFont(None, 60)
 p1_score = 0
 p2_score = 0
+gamestate = 'menu'
 
 map = [
     [1, 1, 1, 1, 1, 1, 1, 1],
@@ -136,44 +138,50 @@ while run:
     for e in py.event.get():
         if e.type == py.QUIT:
             run = False
-    
     keys = py.key.get_pressed()
-    dx = math.cos(p1_angle) * 3
-    dy = math.sin(p1_angle) * 3
-    if keys[py.K_LEFT]:
-        if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
-            p1_angle -= 0.04
-    elif keys[py.K_RIGHT]:
-        if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
-            p1_angle += 0.04
-    if keys[py.K_UP]:
-        if map[int(p1_y//tile)][int((p1_x+dx)//tile)] == 0:
-            p1_x += dx
-        if map[int((p1_y+dy)//tile)][int(p1_x//tile)] == 0:
-            p1_y += dy
-    elif keys[py.K_DOWN]:
-        if map[int(p1_y//tile)][int((p1_x-dx)//tile)] == 0:
-            p1_x -= dx
-        if map[int((p1_y-dy)//tile)][int(p1_x//tile)] == 0:
-            p1_y -= dy
-    dx = math.cos(p2_angle) * 3
-    dy = math.sin(p2_angle) * 3
-    if keys[py.K_a]:
-        if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
-            p2_angle -= 0.04
-    elif keys[py.K_d]:
-        if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
-            p2_angle += 0.04
-    if keys[py.K_w]:
-        if map[int(p2_y//tile)][int((p2_x+dx)//tile)] == 0:
-            p2_x += dx
-        if map[int((p2_y+dy)//tile)][int(p2_x//tile)] == 0:
-            p2_y += dy
-    elif keys[py.K_s]:
-        if map[int(p2_y//tile)][int((p2_x-dx)//tile)] == 0:
-            p2_x -= dx
-        if map[int((p2_y-dy)//tile)][int(p2_x//tile)] == 0:
-            p2_y -= dy
+    if gamestate == 'menu':
+        start_text = big_font.render("Press 't' to start.", True, black)
+        stextrect = start_text.get_rect(center=(width//2, 30))
+        if keys[py.K_t]:
+            gamestate = 'playing'
+
+    if gamestate == 'playing':
+        dx = math.cos(p1_angle) * 3
+        dy = math.sin(p1_angle) * 3
+        if keys[py.K_LEFT]:
+            if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
+                p1_angle -= 0.04
+        elif keys[py.K_RIGHT]:
+            if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
+                p1_angle += 0.04
+        if keys[py.K_UP]:
+            if map[int(p1_y//tile)][int((p1_x+dx)//tile)] == 0:
+                p1_x += dx
+            if map[int((p1_y+dy)//tile)][int(p1_x//tile)] == 0:
+                p1_y += dy
+        elif keys[py.K_DOWN]:
+            if map[int(p1_y//tile)][int((p1_x-dx)//tile)] == 0:
+                p1_x -= dx
+            if map[int((p1_y-dy)//tile)][int(p1_x//tile)] == 0:
+                p1_y -= dy
+        dx = math.cos(p2_angle) * 3
+        dy = math.sin(p2_angle) * 3
+        if keys[py.K_a]:
+            if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
+                p2_angle -= 0.04
+        elif keys[py.K_d]:
+            if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
+                p2_angle += 0.04
+        if keys[py.K_w]:
+            if map[int(p2_y//tile)][int((p2_x+dx)//tile)] == 0:
+                p2_x += dx
+            if map[int((p2_y+dy)//tile)][int(p2_x//tile)] == 0:
+                p2_y += dy
+        elif keys[py.K_s]:
+            if map[int(p2_y//tile)][int((p2_x-dx)//tile)] == 0:
+                p2_x -= dx
+            if map[int((p2_y-dy)//tile)][int(p2_x//tile)] == 0:
+                p2_y -= dy
 
     p1_screen.fill(sky)
     p2_screen.fill(sky)
@@ -190,8 +198,11 @@ while run:
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
     score1_text = font.render(f"Player 1 Score: {p1_score}", True, black)
     score2_text = font.render(f"Player 2 Score: {p2_score}", True, black)
-    screen.blit(score1_text, (10, 10))
-    screen.blit(score2_text, (width//2 + 13, 10))
+    if gamestate == 'playing':
+        screen.blit(score1_text, (10, 10))
+        screen.blit(score2_text, (width//2 + 13, 10))
+    elif gamestate == 'menu':
+        screen.blit(start_text, (stextrect))
     dt = min(clock.tick(45) / 1000, 0.05)
     py.display.update()
 
