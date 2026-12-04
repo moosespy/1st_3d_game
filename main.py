@@ -190,16 +190,29 @@ while run:
                 p2_x -= dx
             if map[int((p2_y-dy)//tile)][int(p2_x//tile)] == 0:
                 p2_y -= dy
+        if keys[py.K_r]:
+            gamestate_2 = 'shop'
 
     if gamestate_1 == 'shop':
-        shop_text = small_font.render("Spend 25 coins to move faster! Press '8' to purchase.", True, black)
-        shop_rect_1 = shop_text.get_rect(center = (width // 4, 100))
-        if keys[py.K_8]:
+        shop_text1 = small_font.render("Press 'o' to exit the shop.", True, black)
+        shop_text1_1 = small_font.render("Spend 25 coins to move faster! Press '8' to purchase.", True, black)
+        shop_rect1 = shop_text1.get_rect(center = (width // 4, 90))
+        shop_rect1_1 = shop_text1_1.get_rect(center = (width // 4, 100))
+        if keys[py.K_8] and p1_score >= 25:
             p1_score -= 25
-            p1_speed += 2
-            gamestate_1 = 'playing'
+            p1_speed += 1
         if keys[py.K_o]:
             gamestate_1 = 'playing'
+    if gamestate_2 == 'shop':
+        shop_text2 = small_font.render("Press 'e' to exit the shop.", True, black)
+        shop_text2_1 = small_font.render("Spend 25 coins to move faster! Press '1' to purchase.", True, black)
+        shop_rect2 = shop_text2.get_rect(center = (3 * width // 4, 90))
+        shop_rect2_1 = shop_text2_1.get_rect(center = (3 * width // 4, 100))
+        if keys[py.K_1] and p2_score >= 25:
+            p2_score -= 25
+            p2_speed += 1
+        if keys[py.K_e]:
+            gamestate_2 = 'playing'  
 
     p1_screen.fill(sky)
     p2_screen.fill(sky)
@@ -221,9 +234,13 @@ while run:
     elif gamestate_1 == 'menu':
         screen.blit(start_text, (stextrect))
     elif gamestate_1 == 'shop':
-        screen.blit(shop_text, (shop_rect_1))
+        screen.blit(shop_text1, (shop_rect1))
+        screen.blit(shop_text1_1, (shop_rect1_1))
     if gamestate_2 == 'playing':
         screen.blit(score2_text, (width//2 + 13, 10))
+    elif gamestate_2 == 'shop':
+        screen.blit(shop_text2, (shop_rect2))
+        screen.blit(shop_text2_1, (shop_rect2_1))
 
     dt = min(clock.tick(45) / 1000, 0.05)
     py.display.update()
