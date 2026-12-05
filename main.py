@@ -53,6 +53,9 @@ p2_x, p2_y = 1.5 * tile, 6.5 * tile
 p2_angle = 90.0 * math.pi/180
 p2_speed = 1
 
+cost1_1 = 25
+cost2_1 = 25
+
 coins = []
 for i in range(100):
     coins.append({'x': random.randint(0, len(map[0]) * tile - 1), 'y': random.randint(0, len(map) * tile - 1), 'color': gold})
@@ -195,22 +198,24 @@ while run:
 
     if gamestate_1 == 'shop':
         shop_text1 = small_font.render("Press 'o' to exit the shop.", True, black)
-        shop_text1_1 = small_font.render("Spend 25 coins to move faster! Press '8' to purchase.", True, black)
+        shop_text1_1 = small_font.render(f"Spend {cost1_1} coins to move faster! Press '8' to purchase.", True, black)
         shop_rect1 = shop_text1.get_rect(center = (width // 4, 90))
         shop_rect1_1 = shop_text1_1.get_rect(center = (width // 4, 100))
-        if keys[py.K_8] and p1_score >= 25:
-            p1_score -= 25
+        if keys[py.K_8] and p1_score >= cost1_1:
+            p1_score -= cost1_1
             p1_speed += 1
+            cost1_1 += 25
         if keys[py.K_o]:
             gamestate_1 = 'playing'
     if gamestate_2 == 'shop':
         shop_text2 = small_font.render("Press 'e' to exit the shop.", True, black)
-        shop_text2_1 = small_font.render("Spend 25 coins to move faster! Press '1' to purchase.", True, black)
+        shop_text2_1 = small_font.render(f"Spend {cost2_1} coins to move faster! Press '1' to purchase.", True, black)
         shop_rect2 = shop_text2.get_rect(center = (3 * width // 4, 90))
         shop_rect2_1 = shop_text2_1.get_rect(center = (3 * width // 4, 100))
-        if keys[py.K_1] and p2_score >= 25:
-            p2_score -= 25
+        if keys[py.K_1] and p2_score >= cost2_1:
+            p2_score -= cost2_1
             p2_speed += 1
+            cost2_1 += 25
         if keys[py.K_e]:
             gamestate_2 = 'playing'  
 
