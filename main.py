@@ -31,9 +31,9 @@ map = [
     [1, 0, 3, 0, 0, 0, 0, 0, 1],
     [1, 0, 1, 0, 1, 0, 2, 0, 1],
     [1, 0, 0, 0, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 3, 0, 0, 0, 0, 0, 0, 1],
+    [1, 3, 3, 3, 1, 0, 0, 0, 1],
+    [1, 3, 3, 3, 1, 0, 0, 0, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1]
 ]
 
@@ -75,7 +75,7 @@ def raycast(screen, p_angle, p_x, p_y):
         wall_distance = float('inf')
         last_floor_y = height
         floor_start = None
-        for depth in range(1, round(width), 2):
+        for depth in range(1, round(width), 4):
             target_x = p_x + depth * cos_a
             target_y = p_y + depth * sin_a
             col = int(target_x // tile)
@@ -113,7 +113,7 @@ def render_coins(screen, p_x, p_y, p_angle, wall_distances, score):
             c['x'] = random.randint(0, len(map[0]) * tile - 1)
             c['y'] = random.randint(0, len(map) * tile - 1)
             while 1:
-                if map[int(c['y'] // tile)][int(c['x'] // tile)] != 0:
+                if map[int(c['y'] // tile)][int(c['x'] // tile)] in (1, 2):
                     c['x'] = random.randint(0, len(map[0]) * tile - 1)
                     c['y'] = random.randint(0, len(map) * tile - 1)
                 else:
