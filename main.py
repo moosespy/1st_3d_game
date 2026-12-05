@@ -26,20 +26,21 @@ gamestate_1 = 'menu'
 gamestate_2 = 'menu'
 
 map = [
-    [1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 1, 0, 0, 1, 0, 1],
-    [1, 0, 1, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 2, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1]
+    [1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0, 1, 0, 0, 1],
+    [1, 0, 3, 0, 0, 0, 0, 0, 1],
+    [1, 0, 1, 0, 1, 0, 2, 0, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1]
 ]
 
 sky = [136, 205, 250]
 wall = [205, 133, 63]
 hay = [255, 255, 0]
+web = [255, 255, 255]
 gold = [212, 175, 55]
 ground = [124, 250, 0]
 black = [0, 0, 0]
@@ -72,25 +73,28 @@ def raycast(screen, p_angle, p_x, p_y):
         sin_a = math.sin(angle)
         cos_a = math.cos(angle)
         wall_distance = float('inf')
+        last_floor_y = height
         for depth in range(1, round(width), 1):
             target_x = p_x + depth * cos_a
             target_y = p_y + depth * sin_a
             col = int(target_x // tile)
             row = int(target_y // tile)
+            wall_distance = depth * math.cos(p_angle - angle)
+            cdepth = depth * math.cos(p_angle - angle)
+            color_adjust = 3
+            proj_height = min(height, (tile * height) / (cdepth + 0.0001))
+            floor_y = int((height + proj_height) // 2)
             if map[row][col] == 1:
-                wall_distance = depth * math.cos(p_angle - angle)
-                depth *= math.cos(p_angle - angle)
-                proj_height = min(height, (tile * height) / (depth + 0.0001))
-                color_adjust = 3
-                py.draw.rect(screen, (int(max(wall[0] - (depth/color_adjust), 0)), int(max(wall[1] - (depth/color_adjust), 0)), int(max(wall[2] - (depth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
+                py.draw.rect(screen, (int(max(wall[0] - (cdepth/color_adjust), 0)), int(max(wall[1] - (cdepth/color_adjust), 0)), int(max(wall[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
             elif map[row][col] == 2:
-                wall_distance = depth * math.cos(p_angle - angle)
-                depth *= math.cos(p_angle - angle)
-                proj_height = min(height, (tile * height) / (depth + 0.0001))
-                color_adjust = 3
-                py.draw.rect(screen, (int(max(hay[0] - (depth/color_adjust), 0)), int(max(hay[1] - (depth/color_adjust), 0)), int(max(hay[2] - (depth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
+                py.draw.rect(screen, (int(max(hay[0] - (cdepth/color_adjust), 0)), int(max(hay[1] - (cdepth/color_adjust), 0)), int(max(hay[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
+            elif map[row][col] == 3:
+                if floor_y < last_floor_y:
+                    py.draw.rect(screen, (int(max(web[0] - (cdepth/color_adjust), 0)), int(max(web[1] - (cdepth/color_adjust), 0)), int(max(web[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
+            if floor_y < last_floor_y:
+                last_floor_y = floor_y
         wall_distances.append(wall_distance)
     return wall_distances
 
