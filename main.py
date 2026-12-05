@@ -49,12 +49,16 @@ p2_color = [0, 0, 255]
 p1_x, p1_y = 1.5 * tile, 1.5 * tile
 p1_angle = 0.0 * math.pi/180
 p1_speed = 1
+p1_turn = 0.04
 p2_x, p2_y = 1.5 * tile, 6.5 * tile
 p2_angle = 90.0 * math.pi/180
 p2_speed = 1
+p2_turn = 0.04
 
 cost1_1 = 25
-cost2_1 = 25
+cost1_2 = 25
+cost2_1 = cost1_1
+cost2_2 = cost1_2
 
 coins = []
 for i in range(100):
@@ -111,7 +115,7 @@ def render_coins(screen, p_x, p_y, p_angle, wall_distances, score):
         dist = dist * math.cos(angle)
         sprite_size = min(height, (tile * height / 10) / (dist + 0.0001))
         screen_x = (0.5 + angle / fov) * width
-        screen_y = height // 2 + sprite_size * 5
+        screen_y = height // 2 + sprite_size * 4.5
         start_ray = int((screen_x - sprite_size / 2) // scale)
         end_ray = int((screen_x + sprite_size / 2) // scale)
         for ray in range(max(0, start_ray), min(num_rays, end_ray + 1)):
@@ -158,10 +162,10 @@ while run:
         dy = math.sin(p1_angle) * 3 * p1_speed
         if keys[py.K_LEFT]:
             if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
-                p1_angle -= 0.04
+                p1_angle -= p1_turn
         elif keys[py.K_RIGHT]:
             if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
-                p1_angle += 0.04
+                p1_angle += p1_turn
         if keys[py.K_UP]:
             if map[int(p1_y//tile)][int((p1_x+dx)//tile)] == 0:
                 p1_x += dx
@@ -179,10 +183,10 @@ while run:
         dy = math.sin(p2_angle) * 3 * p2_speed
         if keys[py.K_a]:
             if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
-                p2_angle -= 0.04
+                p2_angle -= p2_turn
         elif keys[py.K_d]:
             if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
-                p2_angle += 0.04
+                p2_angle += p2_turn
         if keys[py.K_w]:
             if map[int(p2_y//tile)][int((p2_x+dx)//tile)] == 0:
                 p2_x += dx
@@ -199,23 +203,35 @@ while run:
     if gamestate_1 == 'shop':
         shop_text1 = small_font.render("Press 'o' to exit the shop.", True, black)
         shop_text1_1 = small_font.render(f"Spend {cost1_1} coins to move faster! Press '8' to purchase.", True, black)
-        shop_rect1 = shop_text1.get_rect(center = (width // 4, 90))
+        shop_text1_2 = small_font.render(f"Spend {cost1_2} coins to turn sharper! Press '9' to purchase.", True, black)
+        shop_rect1 = shop_text1.get_rect(center = (width // 4, 80))
         shop_rect1_1 = shop_text1_1.get_rect(center = (width // 4, 100))
+        shop_rect1_2 = shop_text1_2.get_rect(center = (width // 4, 120))
         if keys[py.K_8] and p1_score >= cost1_1:
             p1_score -= cost1_1
             p1_speed += 1
             cost1_1 += 25
+        elif keys[py.K_9] and p1_score >= cost1_2:
+            p1_score -= cost1_2
+            p1_turn += 0.03
+            cost1_2 += 25
         if keys[py.K_o]:
             gamestate_1 = 'playing'
     if gamestate_2 == 'shop':
         shop_text2 = small_font.render("Press 'e' to exit the shop.", True, black)
         shop_text2_1 = small_font.render(f"Spend {cost2_1} coins to move faster! Press '1' to purchase.", True, black)
-        shop_rect2 = shop_text2.get_rect(center = (3 * width // 4, 90))
-        shop_rect2_1 = shop_text2_1.get_rect(center = (3 * width // 4, 100))
+        shop_text2_2 = small_font.render(f"Spend {cost2_2} coins to turn sharper! Press '9' to purchase.", True, black)
+        shop_rect2 = shop_text2.get_rect(center = (width // 4, 80))
+        shop_rect2_1 = shop_text2_1.get_rect(center = (width // 4, 100))
+        shop_rect2_2 = shop_text2_2.get_rect(center = (width // 4, 120))
         if keys[py.K_1] and p2_score >= cost2_1:
             p2_score -= cost2_1
             p2_speed += 1
             cost2_1 += 25
+        elif keys[py.K_2] and p2_score >= cost2_2:
+            p2_score -= cost2_2
+            p2_turn += 0.03
+            cost2_2 += 25
         if keys[py.K_e]:
             gamestate_2 = 'playing'  
 
@@ -229,23 +245,25 @@ while run:
     p2_score = render_coins(p2_screen, p2_x, p2_y, p2_angle, wall_distances_2, p2_score)
     render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
     render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
+    if gamestate_1 == 'playing':
+        p1_screen.blit(score1_text, (10, 10))
+    elif gamestate_1 == 'shop':
+        p1_screen.blit(shop_text1, (shop_rect1))
+        p1_screen.blit(shop_text1_1, (shop_rect1_1))
+        p1_screen.blit(shop_text1_2, (shop_rect1_2))
+    if gamestate_2 == 'playing':
+        p2_screen.blit(score2_text, (10, 10))
+    elif gamestate_2 == 'shop':
+        p2_screen.blit(shop_text2, (shop_rect2))
+        p2_screen.blit(shop_text2_1, (shop_rect2_1))
+        p2_screen.blit(shop_text2_2, (shop_rect2_2))
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
+    if gamestate_1 == 'menu':
+        screen.blit(start_text, (stextrect))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
     score1_text = font.render(f"Player 1 Score: {p1_score}", True, black)
     score2_text = font.render(f"Player 2 Score: {p2_score}", True, black)
-    if gamestate_1 == 'playing':
-        screen.blit(score1_text, (10, 10))
-    elif gamestate_1 == 'menu':
-        screen.blit(start_text, (stextrect))
-    elif gamestate_1 == 'shop':
-        screen.blit(shop_text1, (shop_rect1))
-        screen.blit(shop_text1_1, (shop_rect1_1))
-    if gamestate_2 == 'playing':
-        screen.blit(score2_text, (width//2 + 13, 10))
-    elif gamestate_2 == 'shop':
-        screen.blit(shop_text2, (shop_rect2))
-        screen.blit(shop_text2_1, (shop_rect2_1))
 
     dt = min(clock.tick(45) / 1000, 0.05)
     py.display.update()
