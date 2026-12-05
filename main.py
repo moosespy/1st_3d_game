@@ -74,6 +74,7 @@ def raycast(screen, p_angle, p_x, p_y):
         cos_a = math.cos(angle)
         wall_distance = float('inf')
         last_floor_y = height
+        floor_start = None
         for depth in range(1, round(width), 2):
             target_x = p_x + depth * cos_a
             target_y = p_y + depth * sin_a
@@ -84,6 +85,11 @@ def raycast(screen, p_angle, p_x, p_y):
             color_adjust = 3
             proj_height = min(height, (tile * height) / (cdepth + 0.0001))
             floor_y = int((height + proj_height) // 2)
+            if map[row][col] != 3 and floor_start is not None:
+                if floor_y < floor_start:
+                    if floor_y < last_floor_y:
+                        py.draw.rect(screen, (int(max(web[0] - (cdepth/color_adjust), 0)), int(max(web[1] - (cdepth/color_adjust), 0)), int(max(web[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, floor_start - floor_y))
+                    floor_start = None
             if map[row][col] == 1:
                 py.draw.rect(screen, (int(max(wall[0] - (cdepth/color_adjust), 0)), int(max(wall[1] - (cdepth/color_adjust), 0)), int(max(wall[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
@@ -91,8 +97,8 @@ def raycast(screen, p_angle, p_x, p_y):
                 py.draw.rect(screen, (int(max(hay[0] - (cdepth/color_adjust), 0)), int(max(hay[1] - (cdepth/color_adjust), 0)), int(max(hay[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
             elif map[row][col] == 3:
-                if floor_y < last_floor_y:
-                    py.draw.rect(screen, (int(max(web[0] - (cdepth/color_adjust), 0)), int(max(web[1] - (cdepth/color_adjust), 0)), int(max(web[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
+                if floor_start is None:
+                    floor_start = last_floor_y
             if floor_y < last_floor_y:
                 last_floor_y = floor_y
         wall_distances.append(wall_distance)
