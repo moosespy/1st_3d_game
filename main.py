@@ -209,11 +209,11 @@ while run:
         shop_rect1_2 = shop_text1_2.get_rect(center = (width // 4, 120))
         if keys[py.K_8] and p1_score >= cost1_1:
             p1_score -= cost1_1
-            p1_speed += 1
+            p1_speed += 0.5
             cost1_1 += 25
         elif keys[py.K_9] and p1_score >= cost1_2:
             p1_score -= cost1_2
-            p1_turn += 0.03
+            p1_turn += 0.01
             cost1_2 += 25
         if keys[py.K_o]:
             gamestate_1 = 'playing'
@@ -226,11 +226,11 @@ while run:
         shop_rect2_2 = shop_text2_2.get_rect(center = (width // 4, 120))
         if keys[py.K_1] and p2_score >= cost2_1:
             p2_score -= cost2_1
-            p2_speed += 1
+            p2_speed += 0.5
             cost2_1 += 25
         elif keys[py.K_2] and p2_score >= cost2_2:
             p2_score -= cost2_2
-            p2_turn += 0.03
+            p2_turn += 0.01
             cost2_2 += 25
         if keys[py.K_e]:
             gamestate_2 = 'playing'  
