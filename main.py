@@ -74,7 +74,7 @@ def raycast(screen, p_angle, p_x, p_y):
         cos_a = math.cos(angle)
         wall_distance = float('inf')
         last_floor_y = height
-        for depth in range(1, round(width), 1):
+        for depth in range(1, round(width), 2):
             target_x = p_x + depth * cos_a
             target_y = p_y + depth * sin_a
             col = int(target_x // tile)
@@ -165,20 +165,20 @@ while run:
         dx = math.cos(p1_angle) * 3 * p1_speed
         dy = math.sin(p1_angle) * 3 * p1_speed
         if keys[py.K_LEFT]:
-            if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
+            if map[int(p1_y//tile)][int(p1_x//tile)] not in (1, 2):
                 p1_angle -= p1_turn
         elif keys[py.K_RIGHT]:
-            if map[int(p1_y//tile)][int(p1_x//tile)] == 0:
+            if map[int(p1_y//tile)][int(p1_x//tile)] not in (1, 2):
                 p1_angle += p1_turn
         if keys[py.K_UP]:
-            if map[int(p1_y//tile)][int((p1_x+dx)//tile)] == 0:
+            if map[int(p1_y//tile)][int((p1_x+dx)//tile)] not in (1, 2):
                 p1_x += dx
-            if map[int((p1_y+dy)//tile)][int(p1_x//tile)] == 0:
+            if map[int((p1_y+dy)//tile)][int(p1_x//tile)] not in (1, 2):
                 p1_y += dy
         elif keys[py.K_DOWN]:
-            if map[int(p1_y//tile)][int((p1_x-dx)//tile)] == 0:
+            if map[int(p1_y//tile)][int((p1_x-dx)//tile)] not in (1, 2):
                 p1_x -= dx
-            if map[int((p1_y-dy)//tile)][int(p1_x//tile)] == 0:
+            if map[int((p1_y-dy)//tile)][int(p1_x//tile)] not in (1, 2):
                 p1_y -= dy
         if keys[py.K_p]:
             gamestate_1 = 'shop'
@@ -186,20 +186,20 @@ while run:
         dx = math.cos(p2_angle) * 3 * p2_speed
         dy = math.sin(p2_angle) * 3 * p2_speed
         if keys[py.K_a]:
-            if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
+            if map[int(p2_y//tile)][int(p2_x//tile)] not in (1, 2):
                 p2_angle -= p2_turn
         elif keys[py.K_d]:
-            if map[int(p2_y//tile)][int(p2_x//tile)] == 0:
+            if map[int(p2_y//tile)][int(p2_x//tile)] not in (1, 2):
                 p2_angle += p2_turn
         if keys[py.K_w]:
-            if map[int(p2_y//tile)][int((p2_x+dx)//tile)] == 0:
+            if map[int(p2_y//tile)][int((p2_x+dx)//tile)] not in (1, 2):
                 p2_x += dx
-            if map[int((p2_y+dy)//tile)][int(p2_x//tile)] == 0:
+            if map[int((p2_y+dy)//tile)][int(p2_x//tile)] not in (1, 2):
                 p2_y += dy
         elif keys[py.K_s]:
-            if map[int(p2_y//tile)][int((p2_x-dx)//tile)] == 0:
+            if map[int(p2_y//tile)][int((p2_x-dx)//tile)] not in (1, 2):
                 p2_x -= dx
-            if map[int((p2_y-dy)//tile)][int(p2_x//tile)] == 0:
+            if map[int((p2_y-dy)//tile)][int(p2_x//tile)] not in (1, 2):
                 p2_y -= dy
         if keys[py.K_r]:
             gamestate_2 = 'shop'
