@@ -9,7 +9,7 @@ height = 500
 screen = py.display.set_mode((width, height))
 
 fov = math.pi / 3
-num_rays = 250 #if lagginess, reduce this first
+num_rays = 150 #if lagginess, reduce this first
 delta_angle = fov/num_rays
 scale = width // num_rays
 tile = 64
@@ -170,79 +170,103 @@ while run:
     if gamestate_1 == 'playing':
         dx = math.cos(p1_angle) * 3 * p1_speed
         dy = math.sin(p1_angle) * 3 * p1_speed
-        if keys[py.K_LEFT]:
+        if keys[py.K_a]:
             if map[int(p1_y//tile)][int(p1_x//tile)] not in (1, 2):
                 p1_angle -= p1_turn
-        elif keys[py.K_RIGHT]:
+        elif keys[py.K_d]:
             if map[int(p1_y//tile)][int(p1_x//tile)] not in (1, 2):
                 p1_angle += p1_turn
-        if keys[py.K_UP]:
+        if keys[py.K_w]:
             if map[int(p1_y//tile)][int((p1_x+dx)//tile)] not in (1, 2):
-                p1_x += dx
+                if map[int(p1_y//tile)][int((p1_x+dx)//tile)] == 3:
+                    p1_x += dx/2
+                else:
+                    p1_x += dx
             if map[int((p1_y+dy)//tile)][int(p1_x//tile)] not in (1, 2):
-                p1_y += dy
-        elif keys[py.K_DOWN]:
+                if map[int((p1_y+dy)//tile)][int(p1_x//tile)] == 3:
+                    p1_y += dy/2
+                else:
+                    p1_y += dy
+        elif keys[py.K_s]:
             if map[int(p1_y//tile)][int((p1_x-dx)//tile)] not in (1, 2):
-                p1_x -= dx
+                if map[int(p1_y//tile)][int((p1_x-dx)//tile)] == 3:
+                    p1_x -= dx/2
+                else:
+                    p1_x -= dx
             if map[int((p1_y-dy)//tile)][int(p1_x//tile)] not in (1, 2):
-                p1_y -= dy
-        if keys[py.K_p]:
+                if map[int((p1_y-dy)//tile)][int(p1_x//tile)] == 3:
+                    p1_y -= dy/2
+                else:
+                    p1_y -= dy
+        if keys[py.K_r]:
             gamestate_1 = 'shop'
     if gamestate_2 == 'playing':
         dx = math.cos(p2_angle) * 3 * p2_speed
         dy = math.sin(p2_angle) * 3 * p2_speed
-        if keys[py.K_a]:
+        if keys[py.K_LEFT]:
             if map[int(p2_y//tile)][int(p2_x//tile)] not in (1, 2):
                 p2_angle -= p2_turn
-        elif keys[py.K_d]:
+        elif keys[py.K_RIGHT]:
             if map[int(p2_y//tile)][int(p2_x//tile)] not in (1, 2):
                 p2_angle += p2_turn
-        if keys[py.K_w]:
+        if keys[py.K_UP]:
             if map[int(p2_y//tile)][int((p2_x+dx)//tile)] not in (1, 2):
-                p2_x += dx
+                if map[int(p2_y//tile)][int((p2_x+dx)//tile)] == 3:
+                    p2_x += dx/2
+                else:
+                    p2_x += dx
             if map[int((p2_y+dy)//tile)][int(p2_x//tile)] not in (1, 2):
-                p2_y += dy
-        elif keys[py.K_s]:
+                if map[int((p2_y+dy)//tile)][int(p2_x//tile)] == 3:
+                    p2_y += dy/2
+                else:
+                    p2_y += dy
+        elif keys[py.K_DOWN]:
             if map[int(p2_y//tile)][int((p2_x-dx)//tile)] not in (1, 2):
-                p2_x -= dx
+                if map[int(p2_y//tile)][int((p2_x-dx)//tile)] == 3:
+                    p2_x -= dx/2
+                else:
+                    p2_x -= dx
             if map[int((p2_y-dy)//tile)][int(p2_x//tile)] not in (1, 2):
-                p2_y -= dy
-        if keys[py.K_r]:
+                if map[int((p2_y-dy)//tile)][int(p2_x//tile)] == 3:
+                    p2_y -= dy/2
+                else:
+                    p2_y -= dy
+        if keys[py.K_p]:
             gamestate_2 = 'shop'
 
     if gamestate_1 == 'shop':
         shop_text1 = small_font.render("Press 'o' to exit the shop.", True, black)
-        shop_text1_1 = small_font.render(f"Spend {cost1_1} coins to move faster! Press '8' to purchase.", True, black)
-        shop_text1_2 = small_font.render(f"Spend {cost1_2} coins to turn sharper! Press '9' to purchase.", True, black)
+        shop_text1_1 = small_font.render(f"Spend {cost1_1} coins to move faster! Press '1' to purchase.", True, black)
+        shop_text1_2 = small_font.render(f"Spend {cost1_2} coins to turn sharper! Press '2' to purchase.", True, black)
         shop_rect1 = shop_text1.get_rect(center = (width // 4, 80))
         shop_rect1_1 = shop_text1_1.get_rect(center = (width // 4, 100))
         shop_rect1_2 = shop_text1_2.get_rect(center = (width // 4, 120))
-        if keys[py.K_8] and p1_score >= cost1_1:
+        if keys[py.K_1] and p1_score >= cost1_1:
             p1_score -= cost1_1
             p1_speed += 0.5
             cost1_1 += 25
-        elif keys[py.K_9] and p1_score >= cost1_2:
+        elif keys[py.K_2] and p1_score >= cost1_2:
             p1_score -= cost1_2
             p1_turn += 0.01
             cost1_2 += 25
-        if keys[py.K_o]:
+        if keys[py.K_e]:
             gamestate_1 = 'playing'
     if gamestate_2 == 'shop':
         shop_text2 = small_font.render("Press 'e' to exit the shop.", True, black)
-        shop_text2_1 = small_font.render(f"Spend {cost2_1} coins to move faster! Press '1' to purchase.", True, black)
+        shop_text2_1 = small_font.render(f"Spend {cost2_1} coins to move faster! Press '8' to purchase.", True, black)
         shop_text2_2 = small_font.render(f"Spend {cost2_2} coins to turn sharper! Press '9' to purchase.", True, black)
         shop_rect2 = shop_text2.get_rect(center = (width // 4, 80))
         shop_rect2_1 = shop_text2_1.get_rect(center = (width // 4, 100))
         shop_rect2_2 = shop_text2_2.get_rect(center = (width // 4, 120))
-        if keys[py.K_1] and p2_score >= cost2_1:
+        if keys[py.K_8] and p2_score >= cost2_1:
             p2_score -= cost2_1
             p2_speed += 0.5
             cost2_1 += 25
-        elif keys[py.K_2] and p2_score >= cost2_2:
+        elif keys[py.K_9] and p2_score >= cost2_2:
             p2_score -= cost2_2
             p2_turn += 0.01
             cost2_2 += 25
-        if keys[py.K_e]:
+        if keys[py.K_o]:
             gamestate_2 = 'playing'  
 
     p1_screen.fill(sky)
