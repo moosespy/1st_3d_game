@@ -27,15 +27,15 @@ gamestate_1 = 'menu'
 gamestate_2 = 'menu'
 
 map = [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 0, 1, 0, 0, 1],
-    [1, 0, 3, 0, 0, 0, 0, 0, 1],
-    [1, 0, 1, 0, 1, 0, 2, 0, 1],
-    [1, 0, 0, 0, 1, 0, 0, 0, 1],
-    [1, 3, 0, 0, 0, 0, 0, 0, 1],
-    [1, 3, 3, 3, 1, 0, 0, 0, 1],
-    [1, 3, 3, 3, 1, 0, 0, 0, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1],
+    [1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 1, 0, 1, 0, 2, 0, 0, 1, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1],
+    [1, 3, 0, 0, 0, 0, 0, 0, 0, 3, 1],
+    [1, 3, 3, 3, 1, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 3, 1, 0, 0, 0, 0, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 ]
 
 sky = [136, 205, 250]
@@ -48,11 +48,11 @@ black = [0, 0, 0]
 p1_color = [0, 255, 0]
 p2_color = [0, 0, 255]
 
-p1_x, p1_y = 1.5 * tile, 1.5 * tile
+p1_x, p1_y = (random.randint(1, 7) + 0.5) * tile, (random.randint(1, 6) + 0.5) * tile
 p1_angle = 0.0 * math.pi/180
 p1_speed = 1
 p1_turn = 0.04
-p2_x, p2_y = 1.5 * tile, 6.5 * tile
+p2_x, p2_y = (random.randint(1, 7) + 0.5) * tile, (random.randint(1, 6) + 0.5) * tile
 p2_angle = 90.0 * math.pi/180
 p2_speed = 1
 p2_turn = 0.04
@@ -236,7 +236,7 @@ while run:
             gamestate_2 = 'shop'
 
     if gamestate_1 == 'shop':
-        shop_text1 = small_font.render("Press 'o' to exit the shop.", True, black)
+        shop_text1 = small_font.render("Press 'e' to exit the shop.", True, black)
         shop_text1_1 = small_font.render(f"Spend {cost1_1} coins to move faster! Press '1' to purchase.", True, black)
         shop_text1_2 = small_font.render(f"Spend {cost1_2} coins to turn sharper! Press '2' to purchase.", True, black)
         shop_rect1 = shop_text1.get_rect(center = (width // 4, 80))
@@ -253,7 +253,7 @@ while run:
         if keys[py.K_e]:
             gamestate_1 = 'playing'
     if gamestate_2 == 'shop':
-        shop_text2 = small_font.render("Press 'e' to exit the shop.", True, black)
+        shop_text2 = small_font.render("Press 'o' to exit the shop.", True, black)
         shop_text2_1 = small_font.render(f"Spend {cost2_1} coins to move faster! Press '8' to purchase.", True, black)
         shop_text2_2 = small_font.render(f"Spend {cost2_2} coins to turn sharper! Press '9' to purchase.", True, black)
         shop_rect2 = shop_text2.get_rect(center = (width // 4, 80))
@@ -274,13 +274,21 @@ while run:
         gamestate_1 = 'settings'
         gamestate_2 = 'settings'
     if gamestate_1 == 'settings':
-        settings_text = font.render("Memory: 1-9. Higher numbers save memory, lower numbers improve visual quality.", True, black)
+        memory_text = font.render("Memory: 1-9. Higher numbers save memory, lower numbers improve visual quality.", True, black)
+        pcolor1_text = font.render("Press 'x' to change player 1 color.", True, black)
+        pcolor2_text = font.render("Press 'n' to change player 2 color.", True, black)
         exit_text = font.render("Press 'v' to exit settings.", True, black)
-        settings_rect = settings_text.get_rect(center = (width//2, height//2))
-        exit_rect = exit_text.get_rect(center = (width//2, height//2 - 20))
+        memory_rect = memory_text.get_rect(center = (width//2, height//2))
+        pcolor1_rect = pcolor1_text.get_rect(center = (width//2, height//2 + 30))
+        pcolor2_rect = pcolor2_text.get_rect(center = (width//2, height//2 + 60))
+        exit_rect = exit_text.get_rect(center = (width//2, height//2 - 30))
         for i in range(1, 10):
             if keys[py.K_0 + i]:
                 vsmem = i
+        if keys[py.K_x]:
+            p1_color = [random.randint(0, 255), random.randint(0, 255), random.randint(0, 255)]
+        if keys[py.K_n]:
+            p2_color = [random.randint(0, 255), random.randint(0, 255), random.randint(0, 255)]
         if keys[py.K_v]:
             gamestate_1 = 'playing'
             gamestate_2 = 'playing'
@@ -296,7 +304,7 @@ while run:
     render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
     score1_text = font.render(f"Player 1 Score: {p1_score}", True, black)
     score2_text = font.render(f"Player 2 Score: {p2_score}", True, black)
-    info_text = font.render("'r': Player 1 open shop | 'b': Settings | 'p': Player 2 open shop", True, black)
+    info_text = font.render("'r': Player 1 open shop  |  'b': Settings  |  'p': Player 2 open shop", True, black)
     info_rect = info_text.get_rect(center = (width//2, height - 50))
     if gamestate_1 == 'playing':
         p1_screen.blit(score1_text, (10, 10))
@@ -316,7 +324,9 @@ while run:
     if gamestate_1 == 'menu':
         screen.blit(start_text, (stextrect))
     elif gamestate_1 == 'settings':
-        screen.blit(settings_text, (settings_rect))
+        screen.blit(memory_text, (memory_rect))
+        screen.blit(pcolor1_text, (pcolor1_rect))
+        screen.blit(pcolor2_text, (pcolor2_rect))
         screen.blit(exit_text, (exit_rect))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
     dt = min(clock.tick(45) / 1000, 0.05)
