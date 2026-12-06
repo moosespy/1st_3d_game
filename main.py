@@ -13,6 +13,7 @@ num_rays = 150 #if lagginess, reduce this first
 delta_angle = fov/num_rays
 scale = width // num_rays
 tile = 64
+vsmem = 4
 p1_screen = py.Surface((width/2, height))
 p2_screen = py.Surface((width/2, height))
 
@@ -75,7 +76,7 @@ def raycast(screen, p_angle, p_x, p_y):
         wall_distance = float('inf')
         last_floor_y = height
         floor_start = None
-        for depth in range(1, round(width), 4):
+        for depth in range(1, round(width), vsmem):
             target_x = p_x + depth * cos_a
             target_y = p_y + depth * sin_a
             col = int(target_x // tile)
@@ -269,6 +270,20 @@ while run:
         if keys[py.K_o]:
             gamestate_2 = 'playing'  
 
+    if keys[py.K_b]:
+        gamestate_1 = 'settings'
+        gamestate_2 = 'settings'
+    if gamestate_1 == 'settings':
+        settings_text = font.render("Memory: 1-10. Higher numbers save memory, lower numbers improve visual quality.", True, black)
+        exit_text = font.render("Press 'v' to exit settings.", True, black)
+        settings_rect = settings_text.get_rect(center = (width//2, height//2))
+        exit_rect = exit_text.get_rect(center = (width//2, height//2 - 20))
+        for i in range(1, 10):
+            if keys[py.K_0 + i]:
+                vsmem = i
+        if keys[py.K_v]:
+            gamestate_1 = 'playing'
+            gamestate_2 = 'playing'
     p1_screen.fill(sky)
     p2_screen.fill(sky)
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
@@ -295,6 +310,9 @@ while run:
     screen.blit(p2_screen, (width//2, 0))
     if gamestate_1 == 'menu':
         screen.blit(start_text, (stextrect))
+    elif gamestate_1 == 'settings':
+        screen.blit(settings_text, (settings_rect))
+        screen.blit(exit_text, (exit_rect))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
     score1_text = font.render(f"Player 1 Score: {p1_score}", True, black)
     score2_text = font.render(f"Player 2 Score: {p2_score}", True, black)
