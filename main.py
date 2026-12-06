@@ -274,7 +274,7 @@ while run:
         gamestate_1 = 'settings'
         gamestate_2 = 'settings'
     if gamestate_1 == 'settings':
-        settings_text = font.render("Memory: 1-10. Higher numbers save memory, lower numbers improve visual quality.", True, black)
+        settings_text = font.render("Memory: 1-9. Higher numbers save memory, lower numbers improve visual quality.", True, black)
         exit_text = font.render("Press 'v' to exit settings.", True, black)
         settings_rect = settings_text.get_rect(center = (width//2, height//2))
         exit_rect = exit_text.get_rect(center = (width//2, height//2 - 20))
@@ -294,6 +294,10 @@ while run:
     p2_score = render_coins(p2_screen, p2_x, p2_y, p2_angle, wall_distances_2, p2_score)
     render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
     render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
+    score1_text = font.render(f"Player 1 Score: {p1_score}", True, black)
+    score2_text = font.render(f"Player 2 Score: {p2_score}", True, black)
+    info_text = font.render("'r': Player 1 open shop | 'b': Settings | 'p': Player 2 open shop", True, black)
+    info_rect = info_text.get_rect(center = (width//2, height - 50))
     if gamestate_1 == 'playing':
         p1_screen.blit(score1_text, (10, 10))
     elif gamestate_1 == 'shop':
@@ -308,15 +312,13 @@ while run:
         p2_screen.blit(shop_text2_2, (shop_rect2_2))
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
+    screen.blit(info_text, info_rect)
     if gamestate_1 == 'menu':
         screen.blit(start_text, (stextrect))
     elif gamestate_1 == 'settings':
         screen.blit(settings_text, (settings_rect))
         screen.blit(exit_text, (exit_rect))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
-    score1_text = font.render(f"Player 1 Score: {p1_score}", True, black)
-    score2_text = font.render(f"Player 2 Score: {p2_score}", True, black)
-
     dt = min(clock.tick(45) / 1000, 0.05)
     py.display.update()
 
