@@ -23,11 +23,17 @@ There is also a settings page, where you can adjust the visual quality/memory of
 In a raycaster, the code converts a 2d map into 3d visuals. Essentially, the raycaster looks at a map, which is a list of lists like this:
 
 [1, 1, 1, 1, 1, 1, 1, 1],
+
 [1, 0, 0, 0, 0, 0, 0, 1],
+
 [1, 0, 1, 0, 0, 1, 0, 1],
+
 [1, 0, 1, 0, 0, 0, 0, 1],
+
 [1, 0, 0, 0, 1, 1, 0, 1],
+
 [1, 0, 0, 0, 0, 0, 0, 1],
+
 [1, 1, 1, 1, 1, 1, 1, 1]
 
 This map is converted into a coordinate list, with each number being a chunk of the map. For example, (1.5, 1.5) would be in the exact middle of the topleft 0.
