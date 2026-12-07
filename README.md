@@ -21,6 +21,7 @@ There is also a settings page, where you can adjust the visual quality/memory of
 ## Raycasting
 ### How it works
 In a raycaster, the code converts a 2d map into 3d visuals. Essentially, the raycaster looks at a map, which is a list of lists like this:
+
 [1, 1, 1, 1, 1, 1, 1, 1],
 [1, 0, 0, 0, 0, 0, 0, 1],
 [1, 0, 1, 0, 0, 1, 0, 1],
@@ -28,6 +29,7 @@ In a raycaster, the code converts a 2d map into 3d visuals. Essentially, the ray
 [1, 0, 0, 0, 1, 1, 0, 1],
 [1, 0, 0, 0, 0, 0, 0, 1],
 [1, 1, 1, 1, 1, 1, 1, 1]
+
 This map is converted into a coordinate list, with each number being a chunk of the map. For example, (1.5, 1.5) would be in the exact middle of the topleft 0.
 
 Once you have a coordinate list, the player's x and y is set somewhere in this map. They are a single dot, essentially, facing a certain angle. From this dot, a number of rays (150) are sent out evenly spaced across a 60 degree field of view, and they move forward pixel by pixel using a for loop, until the ray hits something it is told to show. For example, if it lands in a section of the map marked 1, it checks how far it has went and draws a vertical line there corresponding to how far it has went, to simulate depth - the farther it has went, the shorter the line.
