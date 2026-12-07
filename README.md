@@ -62,4 +62,4 @@ Because of the two screens side by side, two raycasters have to run simultaneous
 This was made in pygame, with no extra extensions/modules imported other than pygame, sys, math, and random. This is actually only my 6th pygame game ever, and my first 3D one!
 
 ### Running the Game
-To run this, open the release and click the .py file. It only works on Windows.
+To run this, open the release and click the .exe file. It only works on Windows, unfortunately...
